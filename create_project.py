@@ -5,7 +5,7 @@ ROOT = Path(".")
 #Create a folder structure
 
 folders = [
-    "app/app",
+    "app/api",
     "app/core",
     "app/rag",
     "app/services",

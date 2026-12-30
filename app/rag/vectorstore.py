@@ -83,7 +83,7 @@ def get_vectorstore():
             embedding=get_embeddings(),
             namespace=settings.pinecone_namespace
         )
-        return _vectorstore
+    return _vectorstore
 
 
 def get_retriever():
