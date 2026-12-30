@@ -17,6 +17,7 @@ dependencies = [
     "langchain-tavily==0.2.18",
     "langchain-text-splitters==1.1.2",
     "langgraph==1.1.10",
+    "llama-index-embeddings-google-genai>=0.7.0",
     "pinecone==7.3.0",
     "pydantic-settings==2.10.1",
     "pypdf==6.16.2",
