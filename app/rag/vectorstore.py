@@ -18,7 +18,7 @@ EMBEDDING_DIMENSION = {
 def get_embedding_dimension(model_name:str |None = None)-> int:
     name = (model_name or settings.embedding_model or "").strip()
     if not name:
-        return RuntimeError("Embedding Model is not Configured")
+        raise RuntimeError("Embedding Model is not Configured")
     normalized = name.lower()
     if normalized in EMBEDDING_DIMENSION:
         return EMBEDDING_DIMENSION[normalized]
@@ -39,7 +39,7 @@ def get_embeddings():
             model=settings.embedding_model,
             google_api_key=settings.gemini_api_key
          )
-        return _embedding
+    return _embedding
 
 #creating a pinecone index
 

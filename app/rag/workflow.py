@@ -125,33 +125,103 @@ Question: {state['question']}
     }
 
 def generate_from_kb(state: AgentState):
-    context = "\n\n".join(f"[Source: {d.metadata.get('source','unknown')}]\n{d.page_content}" for d in state["kb_docs"])
-    answer = llm().invoke(f"""
+    context = "\n\n".join(
+        f"[Source: {d.metadata.get('source', 'unknown')}]\n{d.page_content}"
+        for d in state["kb_docs"]
+    )
+
+    response = llm().invoke(f"""
 You are an enterprise IT support copilot. Answer ONLY from the private company KB below.
 Be concise, actionable, and safe. If steps are present, present them clearly.
 Do not invent policy details. Mention that the answer is based on the company's private knowledge base.
-Question: {state['question']}\n\nPrivate KB:\n{context}
-""").content
+
+Question: {state['question']}
+
+Private KB:
+{context}
+""")
+
+    # Extract only generated text
+    if isinstance(response.content, list):
+        answer = "\n".join(
+            block["text"]
+            for block in response.content
+            if isinstance(block, dict) and block.get("type") == "text"
+        )
+    else:
+        answer = response.content
+
     citations = []
     seen = set()
+
     for d in state["kb_docs"]:
         src = d.metadata.get("source", "Private KB")
         if src not in seen:
             seen.add(src)
-            citations.append({"title": src.split("/")[-1], "url": "", "type": "private_kb"})
-    return {"answer": answer, "source_used": "private_kb", "citations": citations, "trace": add_trace(state, "Answer generation → PRIVATE KB")}
+            citations.append({
+                "title": src.split("/")[-1],
+                "url": "",
+                "type": "private_kb"
+            })
+
+    return {
+        "answer": answer,
+        "source_used": "private_kb",
+        "citations": citations,
+        "trace": add_trace(
+            state,
+            "Answer generation → PRIVATE KB"
+        )
+    }
 
 def generate_from_web(state: AgentState):
-    answer = llm().invoke(f"""
+    response = llm().invoke(f"""
 You are an enterprise IT support copilot. The private company KB was insufficient.
 Answer ONLY from the web evidence below. Clearly say this is external web information and may need IT validation before changing company-managed systems.
-Question: {state['question']}\n\nWeb evidence:\n{state['web_results']}
-""").content
-    return {"answer": answer, "source_used": "web_search", "trace": add_trace(state, "Answer generation → WEB SEARCH")}
+
+Question: {state['question']}
+
+Web evidence:
+{state['web_results']}
+""")
+
+    # Extract only generated text
+    if isinstance(response.content, list):
+        answer = "\n".join(
+            block["text"]
+            for block in response.content
+            if isinstance(block, dict) and block.get("type") == "text"
+        )
+    else:
+        answer = response.content
+
+    return {
+        "answer": answer,
+        "source_used": "web_search",
+        "trace": add_trace(state, "Answer generation → WEB SEARCH")
+    }
+
 
 def direct_answer(state: AgentState):
-    answer = llm().invoke(f"Respond briefly and naturally to: {state['question']}").content
-    return {"answer": answer, "source_used": "direct", "trace": add_trace(state, "Direct response → no retrieval")}
+    response = llm().invoke(
+        f"Respond briefly and naturally to: {state['question']}"
+    )
+
+    # Extract only generated text
+    if isinstance(response.content, list):
+        answer = "\n".join(
+            block["text"]
+            for block in response.content
+            if isinstance(block, dict) and block.get("type") == "text"
+        )
+    else:
+        answer = response.content
+
+    return {
+        "answer": answer,
+        "source_used": "direct",
+        "trace": add_trace(state, "Direct response → no retrieval")
+    }
 
 def insufficient(state: AgentState):
     return {
