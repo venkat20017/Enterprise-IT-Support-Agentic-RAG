@@ -6,6 +6,8 @@ An end-to-end **Agentic Retrieval-Augmented Generation (RAG)** application that 
 
 ---
 
+![alt text](image.png)
+
 ## 1. Business Problem
 
 ### Customer
