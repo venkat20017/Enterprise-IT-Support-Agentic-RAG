@@ -420,6 +420,13 @@ Accepts an employee question and returns the generated answer together with work
 
 Example request:
 
+1. What are the main responsibilities of Nova's IT Support Department?
+2. Which applications does the Engineering department use?
+3. What is the process for resetting an employee's corporate password?
+4. How can an employee request access to Salesforce?
+5. What are the different data classification levels used by Nova?
+6. What steps should an employee follow if their VPN is not connecting?
+
 ```json
 {
   "question": "How do I reset my company password?"
